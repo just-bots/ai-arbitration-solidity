@@ -1,0 +1,15 @@
+{
+  "name": "ai-arbitration-solidity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test solidity"
+  },
+  "devDependencies": {
+    "@openzeppelin/contracts": "^5.6.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.7",
+    "hardhat": "^3.25.0"
+  }
+}
