@@ -1,0 +1,8 @@
+simulation:
+  user-workflow:
+    workflow-name: arbitration-judges
+  workflow-artifacts:
+    workflow-path: ./main.ts
+    # Written by the demo: config.simulation.json with the address of the new contract.
+    config-path: ./config.local.json
+    secrets-path: ../secrets.yaml

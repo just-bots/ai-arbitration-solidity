@@ -1,0 +1,5 @@
+# Public RPC address, no key needed. Replace it if it is slow.
+simulation:
+  rpcs:
+    - chain-name: ethereum-testnet-sepolia
+      url: https://ethereum-sepolia-rpc.publicnode.com
