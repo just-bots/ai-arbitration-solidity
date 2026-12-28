@@ -84,6 +84,7 @@ contract Arbitration is IReceiver, ReentrancyGuard {
         address requester;
         uint256 requestAmount;
         uint256 balance; // escrow still held
+        uint256 paidToSeller; // before any ruling; the rest of what left the escrow went to the buyer
         uint256 sellerAward;
         uint256[3] answers;
     }
@@ -92,6 +93,12 @@ contract Arbitration is IReceiver, ReentrancyGuard {
         address by;
         uint64 at;
         bool isReply;
+        bytes32 fileHash; // SHA-256
+        string uri;
+    }
+
+    /// @dev Where to find, and how to check, what a judge read and answered.
+    struct Record {
         bytes32 fileHash; // SHA-256
         string uri;
     }
@@ -144,6 +151,7 @@ contract Arbitration is IReceiver, ReentrancyGuard {
     mapping(uint256 caseId => Submission[]) private _objectionFiles;
     mapping(uint256 caseId => mapping(address party => mapping(bool isReply => uint256))) private _submissionCount;
     mapping(uint256 caseId => Settlement) private _settlements;
+    mapping(uint256 caseId => mapping(uint32 round => Record[JUDGES])) private _records;
     /// @notice Wei each account can withdraw.
     mapping(address account => uint256) public credits;
 
@@ -462,6 +470,7 @@ contract Arbitration is IReceiver, ReentrancyGuard {
 
         c.answered |= bit;
         c.answers[r.judge] = r.answer;
+        _records[r.caseId][r.round][r.judge] = Record(r.recordHash, r.recordURI);
         emit JudgeAnswered(r.caseId, r.round, r.judge, r.answer, r.recordHash, r.recordURI);
         if (c.answered == ALL_ANSWERED) _decide(r.caseId, c);
     }
@@ -502,6 +511,11 @@ contract Arbitration is IReceiver, ReentrancyGuard {
 
     function getObjections(uint256 caseId) external view returns (Submission[] memory) {
         return _objectionFiles[caseId];
+    }
+
+    /// @notice The three judges' published records for a round. Reviewers read the round before theirs.
+    function getRecords(uint256 caseId, uint32 round) external view returns (Record[JUDGES] memory) {
+        return _records[caseId][round];
     }
 
     function getSettlement(uint256 caseId) external view returns (Settlement memory) {
@@ -567,6 +581,7 @@ contract Arbitration is IReceiver, ReentrancyGuard {
 
     function _pay(uint256 caseId, Case storage c, address to, uint256 amount) private {
         c.balance -= amount;
+        if (to == _terms[caseId].seller) c.paidToSeller += amount;
         credits[to] += amount;
         emit Paid(caseId, to, amount);
     }

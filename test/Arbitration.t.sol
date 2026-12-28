@@ -857,4 +857,25 @@ contract ArbitrationTest is Test {
         arb.onReport("", data);
         assertEq(arb.getCase(id).answered, 1);
     }
+
+    function test_recordsStayReadableByRound() public {
+        uint256 id = _underReview(4 ether);
+        Arbitration.Record[3] memory r = arb.getRecords(id, 1);
+        for (uint256 i = 0; i < 3; i++) {
+            assertEq(r[i].fileHash, FILE);
+            assertEq(r[i].uri, "ipfs://r");
+        }
+        assertEq(arb.getCase(id).round, 2);
+        assertEq(arb.getRecords(id, 2)[0].fileHash, 0);
+    }
+
+    function test_tracksPaymentsToSeller() public {
+        uint256 id = _funded();
+        vm.prank(buyer);
+        arb.pay(id, 3 ether);
+        vm.prank(seller);
+        arb.pay(id, 1 ether);
+        assertEq(arb.getCase(id).paidToSeller, 3 ether);
+        assertEq(arb.getCase(id).balance, 6 ether);
+    }
 }

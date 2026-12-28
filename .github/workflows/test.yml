@@ -19,3 +19,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # The contract tests above compiled the contract, which these tests compare with the workflow's ABI.
+      - run: bun install --frozen-lockfile
+        working-directory: cre/judges
+      - run: bun run typecheck && bun test && bun run compile
+        working-directory: cre/judges

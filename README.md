@@ -7,6 +7,8 @@ Decentralized AI Arbitration Platform with Solidity
 `contracts/Arbitration.sol` holds a buyer's escrow and enforces the whole case, from acceptance to payout.
 It has no owner, no pause and no upgrades.
 
+The AI judges are a Chainlink CRE workflow in [`cre/`](cre/README.md).
+
 ## How a case runs
 
 1. Seller and buyer both accept the same case terms.
@@ -28,8 +30,8 @@ case terms applies after two retries and a timeout.
 
 ## Not built yet
 
-- The CRE workflow that runs the AI judges.
 - The web app.
+- Live deployment on Chainlink's network. Until then the AI judges run only in Chainlink's simulator.
 
 ## Development
 
